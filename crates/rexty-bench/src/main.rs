@@ -1,12 +1,12 @@
-//! Benchmarks Unire against fancy-regex and Oniguruma.
+//! Benchmarks Rexty against fancy-regex and Oniguruma.
 //!
-//! - `unire-bench <grammars> <samples>`: the patterns of a folder of
+//! - `rexty-bench <grammars> <samples>`: the patterns of a folder of
 //!   TextMate grammars compiled, then searched in a folder of sample texts.
-//! - `unire-bench tokenize <samples>`: the pre-tokenizer pattern of
+//! - `rexty-bench tokenize <samples>`: the pre-tokenizer pattern of
 //!   OpenAI's cl100k tokenizer run over the sample texts.
-//! - `unire-bench redux`: the Computer Language Benchmarks Game's
+//! - `rexty-bench redux`: the Computer Language Benchmarks Game's
 //!   regex-redux, on a DNA sequence it generates.
-//! - `unire-bench redos`: patterns known to backtrack catastrophically, on
+//! - `rexty-bench redos`: patterns known to backtrack catastrophically, on
 //!   the inputs that make them.
 
 mod engines;
@@ -19,10 +19,10 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// How to run the benchmark, printed when a workload's folders are missing.
-pub(crate) const USAGE: &str = "usage: unire-bench <grammars> <samples>
-       unire-bench tokenize <samples>
-       unire-bench redux
-       unire-bench redos";
+pub(crate) const USAGE: &str = "usage: rexty-bench <grammars> <samples>
+       rexty-bench tokenize <samples>
+       rexty-bench redux
+       rexty-bench redos";
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();

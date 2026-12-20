@@ -1,13 +1,13 @@
 //! Oniguruma's own test suite, `test_utf8.c` from Oniguruma 6.9.10, run on
-//! Unire: each `x2`, `x3`, `n`, and `e` case read from the C file as it
+//! Rexty: each `x2`, `x3`, `n`, and `e` case read from the C file as it
 //! is vendored, so updating the suite means copying a newer file in.
 //!
 //! The suite compiles without `ONIG_OPTION_CAPTURE_GROUP`, so where a
-//! pattern has named groups its other groups capture nothing; Unire
+//! pattern has named groups its other groups capture nothing; Rexty
 //! numbers every group, as VS Code's Oniguruma does, so group checks are
 //! skipped for such patterns.
 
-use unire::{Error, Regex};
+use rexty::{Error, Regex};
 
 // ========================================================================
 // Constants
@@ -16,7 +16,7 @@ use unire::{Error, Regex};
 /// The suite, as Oniguruma ships it.
 const SUITE: &str = include_str!("fixtures/oniguruma/test_utf8.c");
 
-/// The lines of cases Unire is known to fail, with why: each a gap to
+/// The lines of cases Rexty is known to fail, with why: each a gap to
 /// close, kept here so the test catches every new failure.
 const KNOWN_FAILURES: &[(usize, &str)] = &[(850, "nested empty absent repeater: Oniguruma quirk")];
 
@@ -65,7 +65,7 @@ enum Outcome {
     Pass,
     /// Not as expected, and why.
     Fail(String),
-    /// Not run: Unire does not support the pattern, or the case cannot be
+    /// Not run: Rexty does not support the pattern, or the case cannot be
     /// read as UTF-8 text.
     Skip,
 }
@@ -112,7 +112,7 @@ fn test_oniguruma_s_own_suite() {
     assert!(fixed.is_empty(), "known failures now pass: {fixed:?}");
 }
 
-/// How `case` goes on Unire.
+/// How `case` goes on Rexty.
 fn run(case: &Case) -> Outcome {
     let regex = match (Regex::new(&case.pattern), &case.expect) {
         (Err(Error::Unsupported(_)), _) => return Outcome::Skip,

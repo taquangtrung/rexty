@@ -1,4 +1,4 @@
-//! Unire against Oniguruma on random patterns: a pattern drawn from a
+//! Rexty against Oniguruma on random patterns: a pattern drawn from a
 //! small grammar of the syntax, and a text from a small alphabet, searched
 //! from every position; any difference in a match or a group's span is a
 //! crash.
@@ -8,7 +8,7 @@
 use arbitrary::{Result, Unstructured};
 use libfuzzer_sys::fuzz_target;
 use onig::{MatchParam, RegexOptions, Region, SearchOptions, Syntax};
-use unire::{Error, RegexBuilder};
+use rexty::{Error, RegexBuilder};
 
 // ========================================================================
 // Constants
@@ -87,7 +87,7 @@ fuzz_target!(|data: &[u8]| {
     compare(&pattern, &text);
 });
 
-/// Asserts Unire and Oniguruma agree on `pattern` in `text`, from every
+/// Asserts Rexty and Oniguruma agree on `pattern` in `text`, from every
 /// position, where both compile it and neither gives up.
 fn compare(pattern: &str, text: &str) {
     let Ok(expected) = onig::Regex::with_options(
@@ -103,7 +103,7 @@ fn compare(pattern: &str, text: &str) {
     {
         Ok(actual) => actual,
         Err(Error::Unsupported(_) | Error::TooBig) => return,
-        Err(error) => panic!("{pattern:?}: Oniguruma compiles it, unire says {error}"),
+        Err(error) => panic!("{pattern:?}: Oniguruma compiles it, rexty says {error}"),
     };
     let mut cache = actual.create_cache();
     let mut locations = actual.capture_locations();

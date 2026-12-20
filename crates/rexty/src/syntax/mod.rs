@@ -1226,7 +1226,7 @@ fn syntax(message: impl Into<Box<str>>, offset: usize) -> Error {
     Error::Syntax(PatternError::new(message, offset))
 }
 
-/// An error for a construct Unire does not support yet.
+/// An error for a construct Rexty does not support yet.
 fn unsupported(message: impl Into<Box<str>>, offset: usize) -> Error {
     Error::Unsupported(PatternError::new(message, offset))
 }

@@ -21,7 +21,7 @@ pub enum Error {
     /// The pattern compiles to a program larger than its limit allows.
     #[error("compiled pattern exceeds the size limit")]
     TooBig,
-    /// The pattern uses a construct Unire does not support yet.
+    /// The pattern uses a construct Rexty does not support yet.
     #[error("unsupported: {0}")]
     Unsupported(PatternError),
 }

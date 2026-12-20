@@ -1,5 +1,5 @@
 [package]
-name = "unire"
+name = "rexty"
 description = "A pure-Rust regex engine with lookaround and back-references that never hangs: Oniguruma's syntax today, more dialects planned."
 version.workspace = true
 edition.workspace = true
@@ -35,4 +35,4 @@ testing = []
 
 [dev-dependencies]
 onig.workspace = true
-unire = { path = ".", features = ["testing"] }
+rexty = { path = ".", features = ["testing"] }

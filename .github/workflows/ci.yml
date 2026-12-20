@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       fuzz_seconds:
-        description: "Seconds to fuzz Unire against Oniguruma; 0 to skip fuzzing"
+        description: "Seconds to fuzz Rexty against Oniguruma; 0 to skip fuzzing"
         type: number
         required: false
         default: 0

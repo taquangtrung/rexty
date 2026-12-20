@@ -1,8 +1,8 @@
-# Fuzzes Unire against Oniguruma: random patterns from a small grammar,
+# Fuzzes Rexty against Oniguruma: random patterns from a small grammar,
 # searched in random texts from every position, each group compared. A
 # workspace of its own, built on nightly by `cargo fuzz`.
 [package]
-name = "unire-fuzz"
+name = "rexty-fuzz"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -16,7 +16,7 @@ cargo-fuzz = true
 arbitrary = "1"
 libfuzzer-sys = "0.4"
 onig = "6"
-unire = { path = "../crates/unire" }
+rexty = { path = "../crates/rexty" }
 
 [[bin]]
 name = "differential"

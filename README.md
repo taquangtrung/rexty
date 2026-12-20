@@ -1,13 +1,13 @@
-# Unire
+# Rexty
 
 *A unified regex engine: one engine for many dialects.*
 
-A pure-Rust regex engine with lookaround and back-references, currently targeting Oniguruma's syntax. This README is for working on Unire. For what it does and how to use it, see the [crate's README](crates/unire/README.md), which is also its crates.io page.
+A pure-Rust regex engine with lookaround and back-references, currently targeting Oniguruma's syntax. This README is for working on Rexty. For what it does and how to use it, see the [crate's README](crates/rexty/README.md), which is also its crates.io page.
 
 ## Layout
 
-- [`crates/unire`](crates/unire): the published crate, its sources grouped by stage (`syntax`, `backtrack`, `accel`, `regex`).
-- [`crates/unire-bench`](crates/unire-bench): the benchmark, a crate of its own so Unire never depends on the engines it is measured against. Not published.
+- [`crates/rexty`](crates/rexty): the published crate, its sources grouped by stage (`syntax`, `backtrack`, `accel`, `regex`).
+- [`crates/rexty-bench`](crates/rexty-bench): the benchmark, a crate of its own so Rexty never depends on the engines it is measured against. Not published.
 - [`fuzz`](fuzz): the differential fuzzer, a workspace of its own, built on nightly by `cargo-fuzz`.
 
 ## Testing
@@ -19,19 +19,19 @@ make msrv                   # the library built on the oldest Rust it supports
 make fuzz FUZZ_SECONDS=300  # needs nightly and cargo-fuzz
 ```
 
-- [`tests/oniguruma.rs`](crates/unire/tests/oniguruma.rs) checks Unire against Oniguruma through the `onig` crate: every pattern, text, start position, and group span, on both the backtracker and forced automata. Sets are checked against their patterns searched alone.
-- [`tests/oniguruma_suite.rs`](crates/unire/tests/oniguruma_suite.rs) runs Oniguruma 6.9.10's own `test_utf8.c`, vendored with its license. Of its 1,522 cases, 1,404 pass, 117 use features Unire does not support yet, and one fails on an Oniguruma quirk (a nested empty absent repeater), listed as known.
-- [`fuzz`](fuzz) compares Unire with Oniguruma on random patterns and texts. It skips what Oniguruma itself answers inconsistently: back-references inside their own group, and calls, captures, word boundaries, and `\R` inside lookbehinds.
+- [`tests/oniguruma.rs`](crates/rexty/tests/oniguruma.rs) checks Rexty against Oniguruma through the `onig` crate: every pattern, text, start position, and group span, on both the backtracker and forced automata. Sets are checked against their patterns searched alone.
+- [`tests/oniguruma_suite.rs`](crates/rexty/tests/oniguruma_suite.rs) runs Oniguruma 6.9.10's own `test_utf8.c`, vendored with its license. Of its 1,522 cases, 1,404 pass, 117 use features Rexty does not support yet, and one fails on an Oniguruma quirk (a nested empty absent repeater), listed as known.
+- [`fuzz`](fuzz) compares Rexty with Oniguruma on random patterns and texts. It skips what Oniguruma itself answers inconsistently: back-references inside their own group, and calls, captures, word boundaries, and `\R` inside lookbehinds.
 
 ## Benchmarks
 
-`unire-bench` compares Unire with fancy-regex and Oniguruma. The grammar and tokenizer workloads read TextMate grammars and sample files from the folders you name. regex-redux and ReDoS need nothing.
+`rexty-bench` compares Rexty with fancy-regex and Oniguruma. The grammar and tokenizer workloads read TextMate grammars and sample files from the folders you name. regex-redux and ReDoS need nothing.
 
 ```bash
-cargo run --release -p unire-bench -- <grammars> <samples>
-cargo run --release -p unire-bench -- tokenize <samples>
-cargo run --release -p unire-bench -- redux
-cargo run --release -p unire-bench -- redos
+cargo run --release -p rexty-bench -- <grammars> <samples>
+cargo run --release -p rexty-bench -- tokenize <samples>
+cargo run --release -p rexty-bench -- redux
+cargo run --release -p rexty-bench -- redos
 ```
 
 ### TextMate grammars
@@ -40,27 +40,27 @@ cargo run --release -p unire-bench -- redos
 
 | Engine | Compile | Search | Peak memory |
 | --- | --- | --- | --- |
-| Unire | 169 ms | 4.1 s | 53 MiB |
+| Rexty | 169 ms | 4.1 s | 53 MiB |
 | fancy-regex | 1,406 ms | 12.5 s | 545 MiB |
 | Oniguruma | 171 ms | 8.8 s | 56 MiB |
 
-Unire matches as Oniguruma does wherever Oniguruma answers; its 18 extra matches are on lines where Oniguruma gives up. Patterns an engine rejects are left out of every engine's numbers (of 7,295, Unire rejects 70 and Oniguruma 66), as is one 14 KB pattern that runs fancy-regex out of memory.
+Rexty matches as Oniguruma does wherever Oniguruma answers; its 18 extra matches are on lines where Oniguruma gives up. Patterns an engine rejects are left out of every engine's numbers (of 7,295, Rexty rejects 70 and Oniguruma 66), as is one 14 KB pattern that runs fancy-regex out of memory.
 
 ### Other workloads
 
-| Workload | Unire | fancy-regex | Oniguruma |
+| Workload | Rexty | fancy-regex | Oniguruma |
 | --- | --- | --- | --- |
 | cl100k pre-tokenizer, 4 MiB | 82 ms | 108 ms | 146 ms |
 | regex-redux, 2.4 MiB | 37 ms | 31 ms | 363 ms |
 
-- regex-redux is literal and class scanning over long text: Unire runs it on automata once hot, and fancy-regex hands it to the `regex` crate.
-- On nine patterns known to backtrack catastrophically, Unire and fancy-regex answer all nine, mostly in microseconds, where Oniguruma gives up on seven. Unire's slowest is 0.3 ms, on the one with a back-reference.
+- regex-redux is literal and class scanning over long text: Rexty runs it on automata once hot, and fancy-regex hands it to the `regex` crate.
+- On nine patterns known to backtrack catastrophically, Rexty and fancy-regex answer all nine, mostly in microseconds, where Oniguruma gives up on seven. Rexty's slowest is 0.3 ms, on the one with a back-reference.
 
 ### rebar
 
-A one-off snapshot with [rebar](https://github.com/BurntSushi/rebar), through runners for Unire and fancy-regex that neither rebar nor this repository keeps. Compared with fancy-regex and the `regex` crate:
+A one-off snapshot with [rebar](https://github.com/BurntSushi/rebar), through runners for Rexty and fancy-regex that neither rebar nor this repository keeps. Compared with fancy-regex and the `regex` crate:
 
-- Compiling: Unire is fastest on all but one benchmark, up to 24 times faster than `regex`, and 1.3 times slower on that one (an ASCII date pattern).
+- Compiling: Rexty is fastest on all but one benchmark, up to 24 times faster than `regex`, and 1.3 times slower on that one (an ASCII date pattern).
 - Literal and alternation scanning: 0.7 to 1.2 times `regex`'s speed.
 - Faster than both on a lexer and on Russian words.
 - 5 to 490 times slower than `regex` where a pattern keeps it on the backtracker over long text: the ReDoS, Unicode date, ruff noqa, dictionary, and quadratic benchmarks.
@@ -68,7 +68,7 @@ A one-off snapshot with [rebar](https://github.com/BurntSushi/rebar), through ru
 
 ## Releasing
 
-Set the version in the root `Cargo.toml`, add a `## <version>` section to `CHANGELOG.md`, update `unire = "<version>"` in the crate's README, and commit. Then:
+Set the version in the root `Cargo.toml`, add a `## <version>` section to `CHANGELOG.md`, update `rexty = "<version>"` in the crate's README, and commit. Then:
 
 ```bash
 make pre-publish  # the checks, the package's files, and a dry-run publish

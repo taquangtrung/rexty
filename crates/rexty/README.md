@@ -1,8 +1,8 @@
-# Unire
+# Rexty
 
 *A unified regex engine: one engine for many dialects.*
 
-Unire is a pure-Rust regex engine with the features the `regex` crate leaves out: lookaround, back-references, atomic groups, and subroutine calls. It currently targets Oniguruma's syntax and matches as Oniguruma does, groups included, so TextMate grammars and Ruby patterns work as written.
+Rexty is a pure-Rust regex engine with the features the `regex` crate leaves out: lookaround, back-references, atomic groups, and subroutine calls. It currently targets Oniguruma's syntax and matches as Oniguruma does, groups included, so TextMate grammars and Ruby patterns work as written.
 
 - **Never hangs.** Backtracking is memoized and bounded, so a runaway pattern finishes or gives up instead of stalling.
 - **Cheap to compile.** A pattern becomes a short program, with no automata built up front, so loading thousands of patterns costs little.
@@ -10,11 +10,11 @@ Unire is a pure-Rust regex engine with the features the `regex` crate leaves out
 
 ```toml
 [dependencies]
-unire = "0.1.1"
+rexty = "0.2.0"
 ```
 
 ```rust
-use unire::Regex;
+use rexty::Regex;
 
 let regex = Regex::new(r"(?<!\w)(?<name>\w+)(?=\()").unwrap();
 let captures = regex.captures("x = call(1)").unwrap().unwrap();

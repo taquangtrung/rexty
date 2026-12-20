@@ -1,9 +1,9 @@
-//! Unire against Oniguruma itself: every pattern searched in every text
+//! Rexty against Oniguruma itself: every pattern searched in every text
 //! from every position, each group's span compared, and every pattern that one
 //! rejects the other rejects too.
 
 use onig::{RegexOptions, Region, SearchOptions, Syntax};
-use unire::{Error, Regex, RegexBuilder, RegexSet};
+use rexty::{Error, Regex, RegexBuilder, RegexSet};
 
 /// Patterns covering the syntax, as TextMate grammars use it.
 const PATTERNS: &[&str] = &[
@@ -188,8 +188,8 @@ fn oniguruma(regex: &onig::Regex, text: &str, start: usize) -> Option<Vec<Option
     Some((0..region.len()).map(|group| region.pos(group)).collect())
 }
 
-/// The groups of the leftmost match from `start`, as Unire finds them.
-fn unire(regex: &Regex, text: &str, start: usize) -> Option<Vec<Option<(usize, usize)>>> {
+/// The groups of the leftmost match from `start`, as Rexty finds them.
+fn rexty(regex: &Regex, text: &str, start: usize) -> Option<Vec<Option<(usize, usize)>>> {
     let mut locations = regex.capture_locations();
     let found = regex
         .search(&mut regex.create_cache(), text, start, &mut locations)
@@ -217,7 +217,7 @@ fn test_every_match_is_oniguruma_s() {
             (_, Err(Error::Unsupported(_))) => continue,
             (expected, actual) => {
                 failures.push(format!(
-                    "{pattern}: Oniguruma {:?}, unire {:?}",
+                    "{pattern}: Oniguruma {:?}, rexty {:?}",
                     expected.err().map(|error| error.to_string()),
                     actual.err()
                 ));
@@ -232,13 +232,13 @@ fn test_every_match_is_oniguruma_s() {
         for &text in TEXTS {
             for start in (0..=text.len()).filter(|&at| text.is_char_boundary(at)) {
                 let want = oniguruma(&expected, text, start);
-                let got = unire(&actual, text, start);
+                let got = rexty(&actual, text, start);
                 if want != got {
                     failures.push(format!(
                         "{pattern} on {text:?} from {start}: {want:?}, got {got:?}"
                     ));
                 }
-                let got = unire(&eager, text, start);
+                let got = rexty(&eager, text, start);
                 if want != got {
                     failures.push(format!(
                         "{pattern} on {text:?} from {start}, on automata: {want:?}, got {got:?}"
@@ -354,7 +354,7 @@ fn test_long_texts_match_as_oniguruma_s() {
         for _ in 0..2 {
             for start in starts.into_iter().filter(|&at| text.is_char_boundary(at)) {
                 let want = oniguruma(&expected, &text, start);
-                let got = unire(&actual, &text, start);
+                let got = rexty(&actual, &text, start);
                 if want != got {
                     failures.push(format!("{pattern} from {start}: {want:?}, got {got:?}"));
                 }

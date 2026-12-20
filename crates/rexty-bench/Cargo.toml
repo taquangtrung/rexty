@@ -1,6 +1,6 @@
 [package]
-name = "unire-bench"
-description = "Benchmarks Unire against fancy-regex and Oniguruma on TextMate grammar patterns."
+name = "rexty-bench"
+description = "Benchmarks Rexty against fancy-regex and Oniguruma on TextMate grammar patterns."
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -15,5 +15,5 @@ workspace = true
 [dependencies]
 fancy-regex = "0.20"
 onig.workspace = true
-unire = { path = "../unire" }
+rexty = { path = "../rexty" }
 serde_json = "1"

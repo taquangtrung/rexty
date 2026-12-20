@@ -24,8 +24,8 @@ pub(crate) enum Engine {
     Fancy,
     /// Oniguruma, through the `onig` crate.
     Onig,
-    /// Unire.
-    Unire,
+    /// Rexty.
+    Rexty,
 }
 
 /// Finds matches with one engine, reusing its search state.
@@ -39,14 +39,14 @@ pub(crate) trait Finder {
 #[derive(Debug)]
 pub(crate) struct GaveUp;
 
-/// Unire, with its reusable search state.
-struct UnireFinder {
+/// Rexty, with its reusable search state.
+struct RextyFinder {
     /// Search state reused between searches.
-    cache: unire::Cache,
+    cache: rexty::Cache,
     /// Where its groups matched.
-    locations: unire::Locations,
+    locations: rexty::Locations,
     /// The compiled pattern.
-    regex: unire::Regex,
+    regex: rexty::Regex,
 }
 
 /// fancy-regex.
@@ -69,7 +69,7 @@ struct OnigFinder {
 
 impl Engine {
     /// Every engine, in the order they are reported.
-    pub(crate) const ALL: [Self; 3] = [Self::Unire, Self::Fancy, Self::Onig];
+    pub(crate) const ALL: [Self; 3] = [Self::Rexty, Self::Fancy, Self::Onig];
 
     /// The engine named `name`.
     pub(crate) fn from_name(name: &str) -> Option<Self> {
@@ -81,7 +81,7 @@ impl Engine {
         match self {
             Self::Fancy => "fancy-regex",
             Self::Onig => "oniguruma",
-            Self::Unire => "unire",
+            Self::Rexty => "rexty",
         }
     }
 
@@ -90,7 +90,7 @@ impl Engine {
         match self {
             Self::Fancy => fancy(pattern).is_some(),
             Self::Onig => oniguruma(pattern).is_some(),
-            Self::Unire => unire(pattern).is_some(),
+            Self::Rexty => rexty(pattern).is_some(),
         }
     }
 
@@ -104,9 +104,9 @@ impl Engine {
                 regex: oniguruma(pattern)?,
                 region: Region::new(),
             }),
-            Self::Unire => {
-                let regex = unire(pattern)?;
-                Box::new(UnireFinder {
+            Self::Rexty => {
+                let regex = rexty(pattern)?;
+                Box::new(RextyFinder {
                     cache: regex.create_cache(),
                     locations: regex.capture_locations(),
                     regex,
@@ -120,7 +120,7 @@ impl Engine {
 // Finder Implementations
 // ========================================================================
 
-impl Finder for UnireFinder {
+impl Finder for RextyFinder {
     fn find(&mut self, text: &str, start: usize) -> Result<Option<(usize, usize)>, GaveUp> {
         match self
             .regex
@@ -164,9 +164,9 @@ impl Finder for OnigFinder {
 // Functions
 // ========================================================================
 
-/// `pattern` compiled by Unire.
-pub(crate) fn unire(pattern: &str) -> Option<unire::Regex> {
-    unire::RegexBuilder::new(pattern)
+/// `pattern` compiled by Rexty.
+pub(crate) fn rexty(pattern: &str) -> Option<rexty::Regex> {
+    rexty::RegexBuilder::new(pattern)
         .backtrack_limit(BACKTRACK_LIMIT)
         .build()
         .ok()

@@ -14,7 +14,7 @@ use std::time::Duration;
 use onig::{MatchParam, Region, SearchOptions};
 use serde_json::Value;
 
-use crate::engines::{Engine, fancy, oniguruma, unire};
+use crate::engines::{Engine, fancy, oniguruma, rexty};
 use crate::{USAGE, files, millis, time};
 
 // ========================================================================
@@ -242,16 +242,16 @@ fn measure(engine: Engine, patterns: &[String], lines: &[String]) -> Measure {
             });
             search_onig(&regexes, lines, compile)
         }
-        Engine::Unire => {
+        Engine::Rexty => {
             let (regexes, compile) =
-                time(|| patterns.iter().filter_map(|p| unire(p)).collect::<Vec<_>>());
-            search_unire(&regexes, lines, compile)
+                time(|| patterns.iter().filter_map(|p| rexty(p)).collect::<Vec<_>>());
+            search_rexty(&regexes, lines, compile)
         }
     }
 }
 
-/// Every regex searched in every line by Unire.
-fn search_unire(regexes: &[unire::Regex], lines: &[String], compile: Duration) -> Measure {
+/// Every regex searched in every line by Rexty.
+fn search_rexty(regexes: &[rexty::Regex], lines: &[String], compile: Duration) -> Measure {
     let (mut matches, mut gave_up) = (0, 0);
     let ((), search) = time(|| {
         for regex in regexes {

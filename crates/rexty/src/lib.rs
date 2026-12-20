@@ -1,4 +1,4 @@
-//! Unire: a pure-Rust regex engine with lookaround and back-references,
+//! Rexty: a pure-Rust regex engine with lookaround and back-references,
 //! in Oniguruma's syntax, the dialect TextMate grammars and Ruby write
 //! patterns in.
 //!
@@ -20,7 +20,7 @@
 //! back-references, subroutine calls, and `\K` work as Oniguruma's do.
 //!
 //! ```
-//! use unire::Regex;
+//! use rexty::Regex;
 //!
 //! let regex = Regex::new(r"(?<!\w)(?<name>\w+)(?=\()").unwrap();
 //! let captures = regex.captures("x = call(1)").unwrap().unwrap();
